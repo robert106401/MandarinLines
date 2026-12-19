@@ -17,7 +17,9 @@ import { COURSE } from '../../content/course';
 import { CSCA, HSK_RED, LIFE, LineId, LINES, lineOf, STUDY, WORK, type Line, type LineSection, type LineStop } from '../../content/lines';
 import type { Gloss, HskLevel, Lesson, Locale, Unit } from '../../content/types';
 import { STATION_IMAGES } from '../../art/stationImages';
-import { useThemeStyle } from '../../appearance/store';
+import { useHomeLayout, useThemeStyle } from '../../appearance/store';
+import { HomeLayout } from '../../appearance/themes';
+import { LessonTrail } from '../../components/LessonTrail';
 import { COLORS, FONT, SCRIM, lineInk, lineSoft, ThemeStyle, UI, RADIUS, SPACE } from '../../theme';
 
 /** LINE_COPY holds the wording of the line chip, the line map and the branch-line homes. */
@@ -471,7 +473,7 @@ function Stops(props: LineHomeProps & { section: LineSection }) {
   return (
     <View style={styles.stops}>
       {props.section.stops.map((st) => (
-        <StopCard key={st.id} stop={st} state={stateOf(st)} {...props} />
+        <StopCard key={st.id} stop={st} state={stateOf(st)} index={all.indexOf(st)} {...props} />
       ))}
     </View>
   );
@@ -490,13 +492,21 @@ function SceneWordsRow(props: { unit: Unit; locale: Locale }) {
 }
 
 /** StopCard is one scene or unit: its title and level, and for built ones the goal and lesson list. */
-function StopCard(props: LineHomeProps & { stop: LineStop; state: StopState }) {
+function StopCard(props: LineHomeProps & { stop: LineStop; state: StopState; index: number }) {
   const { stop, state, locale, line, completed } = props;
   const cardShape = useCardShape();
   const unit = stop.unit;
   const done = unit ? unit.lessons.filter((l) => completed.includes(l.id)).length : 0;
   const soon = state === StopState.Soon;
   const [expanded, setExpanded] = useState(state === StopState.Next);
+  // The Kids look draws a unit's lessons as the same trail as the HSK home; the other looks list them.
+  const map = useHomeLayout() === HomeLayout.Map;
+  const stateOf = (lesson: Lesson): LessonState => {
+    if (completed.includes(lesson.id)) return LessonState.Done;
+    const first = unit?.lessons.find((l) => !completed.includes(l.id));
+    return lesson === first ? LessonState.Current : LessonState.Locked;
+  };
+  const pressOf = (lesson: Lesson) => (stateOf(lesson) === LessonState.Locked ? undefined : () => props.onStart(lesson));
   return (
     <View style={[styles.stopCard, cardShape, soon && styles.stopSoon]}>
       <Pressable
@@ -528,23 +538,23 @@ function StopCard(props: LineHomeProps & { stop: LineStop; state: StopState }) {
         <View style={styles.stopBody}>
           {unit.goal && <UnitGoal label={LINE_COPY.goal[locale]} text={unit.goal[locale]} />}
           <SceneWordsRow unit={unit} locale={locale} />
-          <View style={styles.timeline}>
-            {unit.lessons.map((lesson, i) => {
-              const finished = completed.includes(lesson.id);
-              const current = !finished && unit.lessons.slice(0, i).every((l) => completed.includes(l.id));
-              return (
+          {map ? (
+            <LessonTrail unit={unit} index={props.index} done={done} locale={locale} stateOf={stateOf} pressOf={pressOf} />
+          ) : (
+            <View style={styles.timeline}>
+              {unit.lessons.map((lesson, i) => (
                 <LessonStep
                   key={lesson.id}
                   lesson={lesson}
                   number={i + 1}
                   last={i === unit.lessons.length - 1}
                   locale={locale}
-                  state={finished ? LessonState.Done : current ? LessonState.Current : LessonState.Locked}
-                  onPress={finished || current ? () => props.onStart(lesson) : undefined}
+                  state={stateOf(lesson)}
+                  onPress={pressOf(lesson)}
                 />
-              );
-            })}
-          </View>
+              ))}
+            </View>
+          )}
         </View>
       )}
     </View>
