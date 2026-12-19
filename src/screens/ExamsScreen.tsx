@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { EventName, LevelArea } from '../analytics/events';
 import { usageData } from '../analytics/usageData';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { tabScrollRef } from '../components/tabScroll';
 import { levelTint, themeOf } from '../components/levelTheme';
 import { Tab } from '../components/TabBar';
@@ -87,11 +87,10 @@ export function ExamsScreen(props: Props) {
 }
 
 /**
- * ShelfTabs is the HSK 1–6 · CSCA switch; each tab counts the papers taken out of those offered. The refined
- * look uses the shared ShelfTab, as Words and Grammar do; the Kids look keeps its level-coloured blocks.
+ * ShelfTabs is the HSK 1–6 · CSCA switch; each tab counts the papers taken out of those offered,
+ * in the shared ShelfTab that Words and Grammar use, in every look.
  */
 function ShelfTabs(props: { selected: ExamShelf; exams: Progress['exams']; locale: Locale; onSelect: (shelf: ExamShelf) => void }) {
-  const refined = useThemeStyle() === ThemeStyle.Refined;
   const shelves: readonly ExamShelf[] = [...LEVELS, CSCA_SHELF];
   return (
     <View style={styles.tabs} accessibilityRole="tablist">
@@ -101,25 +100,7 @@ function ShelfTabs(props: { selected: ExamShelf; exams: Progress['exams']; local
         const papers = s === CSCA_SHELF ? CSCA_PAPERS : papersOf(s);
         const taken = papers.filter((p) => (props.exams[p.id] ?? []).length > 0).length;
         const count = papers.length === 0 ? et(props.locale, 'soon') : `${taken}/${papers.length}`;
-        if (refined) return <ShelfTab key={s} name={label} note={count} on={on} fit onPress={() => props.onSelect(s)} />;
-        const colors = s === CSCA_SHELF ? { bg: CSCA.color, edge: CSCA.edge } : themeOf(s);
-        return (
-          <Pressable
-            key={s}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: on }}
-            accessibilityLabel={label}
-            onPress={() => props.onSelect(s)}
-            style={[styles.tab, { borderColor: on ? colors.edge : UI.line, backgroundColor: on ? colors.bg : UI.surface }]}
-          >
-            <Text numberOfLines={1} style={[styles.tabText, { color: on ? '#fff' : colors.edge }]}>
-              {label}
-            </Text>
-            <Text numberOfLines={1} style={[styles.tabCount, { color: on ? '#fff' : UI.muted }]}>
-              {count}
-            </Text>
-          </Pressable>
-        );
+        return <ShelfTab key={s} name={label} note={count} on={on} fit onPress={() => props.onSelect(s)} />;
       })}
     </View>
   );
@@ -213,11 +194,11 @@ function CscaPaperCard(props: { paper: CscaPaper; locale: Locale; attempts: read
         <Press3D
           label={`${et(locale, 'startPaper')} ${CSCA_SUBJECTS[paper.subject].name[locale]} · ${title}`}
           onPress={() => props.onStart(paper)}
-          bg={refined ? (props.next ? UI.primary : UI.surface) : CSCA.color}
-          edge={refined ? (props.next ? UI.primaryEdge : UI.line) : CSCA.edge}
+          bg={props.next ? UI.primary : UI.surface}
+          edge={props.next ? UI.primaryEdge : UI.line}
           radius={refined ? undefined : 14}
         >
-          <Text style={[styles.start, refined && !props.next && styles.startQuiet]}>{attempts.length > 0 ? et(locale, 'retake') : et(locale, 'startPaper')}</Text>
+          <Text style={[styles.start, !props.next && styles.startQuiet]}>{attempts.length > 0 ? et(locale, 'retake') : et(locale, 'startPaper')}</Text>
         </Press3D>
       </View>
       {attempts.length > 0 && (
@@ -265,11 +246,11 @@ function PaperCard(props: { paper: ExamPaper; locale: Locale; attempts: readonly
         <Press3D
           label={`${et(locale, 'startPaper')} ${et(locale, 'set')} ${paper.set}`}
           onPress={() => props.onStart(paper)}
-          bg={refined ? (props.next ? UI.primary : UI.surface) : theme.bg}
-          edge={refined ? (props.next ? UI.primaryEdge : UI.line) : theme.edge}
+          bg={props.next ? UI.primary : UI.surface}
+          edge={props.next ? UI.primaryEdge : UI.line}
           radius={refined ? undefined : 14}
         >
-          <Text style={[styles.start, refined && !props.next && styles.startQuiet]}>{best ? et(locale, 'retake') : et(locale, 'startPaper')}</Text>
+          <Text style={[styles.start, !props.next && styles.startQuiet]}>{best ? et(locale, 'retake') : et(locale, 'startPaper')}</Text>
         </Press3D>
       </View>
       <View style={styles.sections}>
@@ -311,18 +292,6 @@ const styles = StyleSheet.create({
     paddingTop: SPACE.xs,
     paddingBottom: 10,
   },
-  tab: {
-    flex: 1,
-    alignItems: 'center',
-    gap: 1,
-    paddingVertical: 6,
-    paddingHorizontal: 1,
-    borderRadius: RADIUS.md,
-    borderWidth: 2,
-    borderBottomWidth: 4,
-  },
-  tabText: { fontSize: 13, fontWeight: '700', letterSpacing: -0.3 },
-  tabCount: { fontSize: 11, fontWeight: '600' },
   body: { padding: SPACE.lg, paddingTop: SPACE.xxs, paddingBottom: 40 },
   shelf: { gap: 14 },
   levelLine: {

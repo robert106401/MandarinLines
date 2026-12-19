@@ -3,21 +3,17 @@ import { EventName, LevelArea } from '../analytics/events';
 import { usageData } from '../analytics/usageData';
 import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View, type LayoutChangeEvent, type ScrollViewInstance } from 'react-native';
 import { tabScrollRef } from '../components/tabScroll';
-import Animated, { FadeInDown } from 'react-native-reanimated';
-import { levelTone, Medal } from '../celebration/art';
-import Svg, { Circle, Path } from 'react-native-svg';
-import { Lantern } from '../components/characters';
-import { Decor, PandaPose, PathDecor, PathPanda } from '../components/pathArt';
+import Svg, { Path } from 'react-native-svg';
 import { FlipText, flipDirection } from '../components/FlipText';
 import { Text } from '../components/Text';
-import { Chip, Coin, Flame, Press3D, SpeechBubble, useCardShape } from '../components/ui';
+import { Coin, Flame, useCardShape } from '../components/ui';
 import { COURSE, unitNumber } from '../content/course';
 import { Locale, type Gloss, type HskLevel, type Lesson, type Unit } from '../content/types';
 import { themeOf } from '../components/levelTheme';
 import { t } from '../i18n';
 import type { Progress } from '../state/progress';
-import { COLORS, lineInk, lineSoft, UI, FONT, ThemeStyle, RADIUS, SPACE } from '../theme';
-import { useHomeLayout, useThemeStyle, useUiPalette } from '../appearance/store';
+import { COLORS, lineInk, lineSoft, UI, FONT, RADIUS, SPACE } from '../theme';
+import { useHomeLayout } from '../appearance/store';
 import { HomeLayout } from '../appearance/themes';
 import { CSCA, HSK_INK, HSK_RED, HSK_SOFT, LIFE, LineId, STUDY, WORK } from '../content/lines';
 import { UnitGoal, UnitHead, UnitTone } from '../components/UnitHead';
@@ -29,47 +25,14 @@ import { at } from '../account/strings';
 import { AccountAvatar } from './account/AccountAvatar';
 import { CampusMap, colorOf, ExamHall, StationBanner, ForkSign, levelDone, LifeTown, LINE_COPY, LineMap, LineSwitch, MapButton, WorkTower } from './lines/LineHome';
 import { StationStrip } from '../components/StationStrip';
-import { fadeIn, popIn } from '../components/motion';
 import { Tab } from '../components/TabBar';
 import { TabIntro } from '../components/TabIntro';
-import { Arrival, CheckIcon, LessonStep, LockIcon, STEP, STEP_CARD } from '../components/LessonStep';
+import { LessonTrail, TRAIL_NODE_CENTER, TRAIL_ROW } from '../components/LessonTrail';
+import { Arrival, LessonStep, STEP, STEP_CARD } from '../components/LessonStep';
 
 /** NodeState is a lesson stop's look; it is the lesson's place in the course (done, tested out, next, locked). */
 const NodeState = LessonState;
 type NodeState = LessonState;
-
-/** ROW is the vertical space each lesson stop takes on the path. */
-const ROW = 140;
-/**
- * TRAILS are the sideways offsets of each lesson stop. Units take turns through them,
- * so neighbouring units wind differently instead of repeating one curve.
- */
-const TRAILS: readonly (readonly number[])[] = [
-  [0, 55, 78, 45, -15, -62, -76],
-  [-62, -20, 38, 74, 40, -18, -60],
-  [0, 70, 0, -70, 0, 70, 0],
-  [0, -55, -78, -45, 15, 62, 76],
-  [-40, 40, 76, 40, -40, -76, -40],
-  [62, 20, -38, -74, -40, 18, 60],
-  [30, 76, 45, -30, -76, -45, 30],
-  [0, -70, 0, 70, 0, -70, 0],
-];
-const POSES = Object.values(PandaPose);
-const DECORS = Object.values(Decor);
-const CHEERS = ['加油！', '你好！', '太好了！', '走吧！', '很好！'] as const;
-/** MASCOT_HEIGHT is the panda plus its speech bubble, used to centre it on its row. */
-const MASCOT_HEIGHT = 150;
-
-/** Side is which edge of the path a piece of art leans against. */
-const Side = { Left: 'left', Right: 'right' } as const;
-type Side = (typeof Side)[keyof typeof Side];
-
-/** UnitLook is one unit's trail shape and the art placed in the space the trail leaves open. */
-type UnitLook = {
-  offsets: readonly number[];
-  mascot: { pose: PandaPose; cheer: string; row: number; side: Side };
-  decor: { kind: Decor; row: number; side: Side } | null;
-};
 
 
 /** LEVEL_NAMES describes each HSK level in the learner's language. */
@@ -90,47 +53,11 @@ const LEVEL_COPY = {
 /** LEVELS lists the HSK levels the course covers, in order. */
 const LEVELS: readonly HskLevel[] = [...new Set(COURSE.map((u) => u.level))];
 
-/** opposite returns the side away from a stop with the given offset. */
-const awayFrom = (offset: number, fallback: Side): Side => {
-  if (offset === 0) return fallback;
-  return offset > 0 ? Side.Left : Side.Right;
-};
-
-/**
- * lookOf picks a unit's trail, mascot pose and scenery. The panda sits beside the stop that
- * swings furthest out, and the scenery beside the furthest stop at least two rows away.
- */
-function lookOf(unit: Unit, ui: number): UnitLook {
-  const trail = TRAILS[ui % TRAILS.length];
-  const offsets = unit.lessons.map((_, i) => trail[i % trail.length]);
-  const widest = (rows: number[]) => rows.reduce((a, b) => (Math.abs(offsets[b]) > Math.abs(offsets[a]) ? b : a));
-  const rows = offsets.map((_, i) => i);
-  const mascotRow = widest(rows);
-  const mascotSide = awayFrom(offsets[mascotRow], Side.Left);
-  const far = rows.filter((r) => Math.abs(r - mascotRow) >= 2);
-  const decorRow = far.length ? widest(far) : -1;
-  return {
-    offsets,
-    mascot: { pose: POSES[(ui * 3) % POSES.length], cheer: CHEERS[ui % CHEERS.length], row: mascotRow, side: mascotSide },
-    decor:
-      decorRow < 0
-        ? null
-        : {
-            kind: DECORS[ui % DECORS.length],
-            row: decorRow,
-            side: awayFrom(offsets[decorRow], mascotSide === Side.Left ? Side.Right : Side.Left),
-          },
-  };
-}
-/** TRAIL_WIDTH is the drawing width of the trail, centred on the screen. */
-const TRAIL_WIDTH = 320;
-/** NODE_CENTER is how far below its row's top a lesson stop's circle centre sits (ring margin + half ring). */
-const NODE_CENTER = 70;
 
 
 /** GEOMETRY is where each layout puts its lesson stops, for centring the current one on screen. */
 const GEOMETRY: Record<HomeLayout, { row: number; center: number }> = {
-  map: { row: ROW, center: NODE_CENTER },
+  map: { row: TRAIL_ROW, center: TRAIL_NODE_CENTER },
   list: { row: STEP, center: STEP_CARD / 2 },
 };
 
@@ -230,7 +157,7 @@ export function PathScreen(props: Props) {
       {line === LineId.Csca && <ExamHall line={CSCA} completed={passed} locale={locale} onStart={props.onStart} />}
       {line === LineId.Hsk && (
       <>
-      <LevelNav
+      <LevelStations
         selected={level}
         reached={reached}
         unitsDone={(lv) => COURSE.filter((u) => u.level === lv && unitFinished(props.progress, u)).length}
@@ -307,8 +234,7 @@ const LevelPath = memo(function LevelPath(props: {
 }) {
   const { level, arrived } = props;
   const { locale, completed } = props.progress;
-  // The theme decides how unit headers and the mascot look; the learner's layout pick decides map or outline.
-  const refined = useThemeStyle() === ThemeStyle.Refined;
+  // The look decides the layout: the trail map for Kids, the outline for the others.
   const homeLayout = useHomeLayout();
   const outline = homeLayout === HomeLayout.List;
   const geo = GEOMETRY[homeLayout];
@@ -387,12 +313,6 @@ const LevelPath = memo(function LevelPath(props: {
           return unitStage > hereStage ? () => props.onOffer(unitStage) : undefined;
         };
         const unitOpen = open.has(unit.id);
-        const look = lookOf(unit, ui);
-        const pathHeight = unit.lessons.length * ROW + 20;
-        const mascotTop = Math.min(
-          Math.max(0, look.mascot.row * ROW + NODE_CENTER - MASCOT_HEIGHT / 2 - 10),
-          pathHeight - MASCOT_HEIGHT,
-        );
         return (
           <View key={unit.id} onLayout={holdsCurrent ? (e) => centreCurrentStop({ unitY: measuredY(e) }) : undefined}>
             {divider}
@@ -402,7 +322,6 @@ const LevelPath = memo(function LevelPath(props: {
               accessibilityState={{ expanded: unitOpen }}
               onPress={() => toggleUnit(unit.id)}
             >
-            {refined ? (
               <UnitCard
                 unit={unit}
                 index={ui}
@@ -411,45 +330,6 @@ const LevelPath = memo(function LevelPath(props: {
                 open={unitOpen}
                 locale={locale}
               />
-            ) : (
-              <Animated.View
-                entering={FadeInDown.duration(400)}
-                style={[styles.banner, { backgroundColor: themeOf(level).bg, borderBottomColor: themeOf(level).edge }]}
-              >
-                <View style={styles.bannerText}>
-                  <Chip
-                    label={`HSK ${unit.level} · ${t(locale, 'unit')} ${unitNumber(unit) ?? ui + 1}`}
-                    bg="#ffffff33"
-                    ink="#fff"
-                  />
-                  <Text style={styles.bannerTitle}>{unit.title[locale]}</Text>
-                  <Text style={[styles.bannerScene, { color: themeOf(level).soft }]}>{unit.scene[locale]}</Text>
-                  <View style={styles.unitTrack}>
-                    <View style={[styles.unitFill, { width: `${(done / unit.lessons.length) * 100}%` }]} />
-                  </View>
-                  <View style={styles.unitCountRow}>
-                    <Text style={styles.unitCount}>
-                      {done} / {unit.lessons.length}
-                    </Text>
-                    <UnitChevron open={unitOpen} color="#fff" />
-                  </View>
-                </View>
-                <View style={styles.bannerArt}>
-                  {done === unit.lessons.length ? (
-                    <Animated.View entering={popIn()}>
-                      <Medal emblem={unit.emblem} tone={levelTone(unit.level)} size={64} />
-                    </Animated.View>
-                  ) : (
-                    <>
-                      <Text style={styles.bannerHanzi}>{unit.emblem}</Text>
-                      <View style={styles.bannerLantern}>
-                        <Lantern size={40} />
-                      </View>
-                    </>
-                  )}
-                </View>
-              </Animated.View>
-            )}
             </Pressable>
 
             {!unitOpen ? null : outline ? (
@@ -468,38 +348,15 @@ const LevelPath = memo(function LevelPath(props: {
                 ))}
               </View>
             ) : (
-              <View
-                style={[styles.path, { height: pathHeight }]}
+              <LessonTrail
+                unit={unit}
+                index={ui}
+                done={done}
+                locale={locale}
+                stateOf={stateOf}
+                pressOf={pressOf}
                 onLayout={holdsCurrent ? (e) => centreCurrentStop({ pathY: measuredY(e) }) : undefined}
-              >
-                <Trail offsets={look.offsets} doneCount={done} />
-                {unit.lessons.map((lesson, i) => (
-                  <LessonNode
-                    key={lesson.id}
-                    lesson={lesson}
-                    locale={locale}
-                    state={stateOf(lesson)}
-                    review={lesson.teaches.length === 0}
-                    offset={look.offsets[i]}
-                    onPress={pressOf(lesson)}
-                  />
-                ))}
-                {!refined && (
-                <View style={[styles.mascot, { top: mascotTop, [look.mascot.side]: 0 }]}>
-                  <View style={styles.cheer}>
-                    <SpeechBubble>
-                      <Text style={styles.cheerText}>{look.mascot.cheer}</Text>
-                    </SpeechBubble>
-                  </View>
-                  <PathPanda pose={look.mascot.pose} emblem={unit.emblem} />
-                </View>
-                )}
-                {!refined && look.decor && (
-                  <View style={[styles.decor, { top: look.decor.row * ROW + 30, [look.decor.side]: 6 }]}>
-                    <PathDecor kind={look.decor.kind} />
-                  </View>
-                )}
-              </View>
+              />
             )}
           </View>
         );
@@ -515,7 +372,7 @@ const LevelPath = memo(function LevelPath(props: {
 });
 
 /**
- * LevelStations switches the home path between HSK levels in the Standard and Night looks: the six
+ * LevelStations switches the home path between HSK levels in every look: the six
  * levels are stations on the HSK line, drawn with the same strip as every other line's stages, in
  * the line's one colour. A level not reached yet is grey; one tested out of says so under its name.
  */
@@ -547,12 +404,6 @@ function LevelStations(props: LevelNavProps) {
   );
 }
 
-/** LevelNav picks the level navigator for the look in use: stations for Standard and Night, the chunky tabs for Kids. */
-function LevelNav(props: LevelNavProps) {
-  const refined = useThemeStyle() === ThemeStyle.Refined;
-  return refined ? <LevelStations {...props} /> : <LevelTabs {...props} />;
-}
-
 /** LevelNavProps is what either HSK level navigator needs: where the learner is and how far each level has got. */
 type LevelNavProps = {
   selected: HskLevel;
@@ -565,67 +416,6 @@ type LevelNavProps = {
   locale: Locale;
   onSelect: (level: HskLevel) => void;
 };
-
-/**
- * LevelTabs switches the home path between HSK levels in the Kids look. Each tab carries the level's unit
- * progress as a thin bar and count; levels not reached yet carry a lock badge on the corner,
- * finished or skipped ones a tick badge, so the label itself stays centred.
- */
-function LevelTabs(props: LevelNavProps) {
-  const ui = useUiPalette();
-  return (
-    <View style={styles.levelTabs}>
-      {LEVELS.map((lv) => {
-        const on = lv === props.selected;
-        const theme = themeOf(lv);
-        const locked = lv > props.reached;
-        const total = COURSE.filter((u) => u.level === lv).length;
-        const done = props.unitsDone(lv);
-        const tested = props.unitsSkipped(lv);
-        const skipped = done < total && props.testedOut(lv);
-        const ink = on ? '#fff' : locked ? ui.lockedEdge : theme.edge;
-        return (
-          <Pressable
-            key={lv}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: on }}
-            accessibilityLabel={`HSK ${lv}`}
-            accessibilityHint={`${done} / ${total}`}
-            onPress={() => props.onSelect(lv)}
-            style={[
-              styles.levelTab,
-              { borderColor: on ? theme.edge : UI.line, backgroundColor: on ? theme.bg : UI.surface },
-            ]}
-          >
-            <Text numberOfLines={1} style={[styles.levelTabText, { color: ink }]}>HSK {lv}</Text>
-            {locked && (
-              <View style={[styles.levelTabBadge, { backgroundColor: UI.surface, borderColor: UI.line }]}>
-                <LockIcon color={ui.lockedEdge} size={9} />
-              </View>
-            )}
-            {!locked && (done === total || skipped) && (
-              <View style={[styles.levelTabBadge, { backgroundColor: theme.bg, borderColor: UI.surface }]}>
-                <CheckIcon color="#fff" size={10} />
-              </View>
-            )}
-            <View style={[styles.levelTabTrack, { backgroundColor: on ? '#ffffff55' : UI.line }]}>
-              <View style={[styles.levelTabFill, { width: `${(done / total) * 100}%`, backgroundColor: on ? '#fff' : theme.bg }]} />
-              <View
-                style={[
-                  styles.levelTabFill,
-                  { width: `${(tested / total) * 100}%`, backgroundColor: on ? '#fff' : theme.bg, opacity: 0.4 },
-                ]}
-              />
-            </View>
-            <Text style={[styles.levelTabCount, { color: on ? '#fff' : UI.muted }]}>
-              {skipped ? pt(props.locale, 'skippedTag') : `${done + tested}/${total}`}
-            </Text>
-          </Pressable>
-        );
-      })}
-    </View>
-  );
-}
 
 /** JumpLevelCard heads a level the learner has not reached yet with the offer to test into it. */
 function JumpLevelCard(props: { level: HskLevel; locale: Locale; onPress: () => void }) {
@@ -713,114 +503,6 @@ function UnitChevron(props: { open: boolean; color: string }) {
   );
 }
 
-/** Trail draws the winding dotted road that links the lesson stops; the walked part is gold. */
-function Trail(props: { offsets: readonly number[]; doneCount: number }) {
-  const count = props.offsets.length;
-  const point = (i: number) => ({ x: TRAIL_WIDTH / 2 + props.offsets[i], y: i * ROW + NODE_CENTER });
-  const segment = (i: number) => {
-    const a = point(i);
-    const b = point(i + 1);
-    const my = (a.y + b.y) / 2;
-    return `M${a.x} ${a.y} C${a.x} ${my} ${b.x} ${my} ${b.x} ${b.y}`;
-  };
-  return (
-    <Svg width={TRAIL_WIDTH} height={count * ROW} style={styles.trail}>
-      {Array.from({ length: count - 1 }, (_, i) => (
-        <Path
-          key={i}
-          d={segment(i)}
-          stroke={i < props.doneCount ? COLORS.gold : COLORS.locked}
-          strokeWidth={10}
-          strokeDasharray="2 16"
-          strokeLinecap="round"
-          fill="none"
-        />
-      ))}
-    </Svg>
-  );
-}
-
-const NODE_COLORS: Record<NodeState, { bg: string; edge: string; icon: string }> = {
-  done: { bg: COLORS.gold, edge: COLORS.goldEdge, icon: '#fff' },
-  current: { bg: UI.primary, edge: UI.primaryEdge, icon: '#fff' },
-  skipped: { bg: UI.primarySoft, edge: UI.primaryLine, icon: UI.primaryEdge },
-  locked: { bg: UI.locked, edge: UI.lockedEdge, icon: '#B7AFA3' },
-};
-
-/** LessonNode is one round stop on the path, with its title and start action. */
-function LessonNode(props: {
-  lesson: Lesson;
-  locale: Locale;
-  state: NodeState;
-  review: boolean;
-  offset: number;
-  /** onPress starts the lesson, or offers a jump test past a locked one; without it the stop does nothing. */
-  onPress?: () => void;
-}) {
-  const c = NODE_COLORS[props.state];
-  const current = props.state === NodeState.Current;
-  return (
-    <View style={[styles.node, { transform: [{ translateX: props.offset }] }]}>
-      {current && (
-        <Animated.View entering={fadeIn(300)} style={styles.startTip}>
-          <Text style={styles.startText}>{t(props.locale, 'start')}</Text>
-          <View style={styles.startArrow} />
-        </Animated.View>
-      )}
-      <View style={[styles.ring, current && styles.ringOn]}>
-        <Press3D
-          label={props.lesson.title[props.locale]}
-          disabled={!props.onPress}
-          onPress={props.onPress ?? (() => undefined)}
-          bg={c.bg}
-          edge={c.edge}
-          radius={40}
-        >
-          <View style={styles.circle}>
-            <NodeIcon state={props.state} review={props.review} color={c.icon} />
-          </View>
-        </Press3D>
-      </View>
-      <Text style={[styles.nodeLabel, props.state === NodeState.Locked && { color: UI.muted }]}>
-        {props.lesson.title[props.locale]}
-      </Text>
-    </View>
-  );
-}
-
-function NodeIcon(props: { state: NodeState; review: boolean; color: string }) {
-  if (props.state === NodeState.Done || props.state === NodeState.Skipped) {
-    return (
-      <Svg width={36} height={36} viewBox="0 0 24 24">
-        <Path
-          d="M5 12.5l4.5 4.5L19 7.5"
-          stroke={props.color}
-          strokeWidth={3.4}
-          fill="none"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </Svg>
-    );
-  }
-  if (props.review) {
-    return (
-      <Svg width={36} height={36} viewBox="0 0 24 24">
-        <Path
-          d="M7 4h10v4a5 5 0 0 1-10 0z M5 5H3v2a3 3 0 0 0 4 3 M19 5h2v2a3 3 0 0 1-4 3 M10 14h4v3h-4z M8 20h8v-3H8z"
-          fill={props.color}
-        />
-      </Svg>
-    );
-  }
-  return (
-    <Svg width={36} height={36} viewBox="0 0 24 24">
-      <Path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z" fill={props.color} />
-      <Circle cx={9.5} cy={9.5} r={1.2} fill="#ffffff66" />
-    </Svg>
-  );
-}
-
 const styles = StyleSheet.create({
   flexFill: { flex: 1 },
   levelArt: { marginBottom: SPACE.md },
@@ -866,110 +548,12 @@ const styles = StyleSheet.create({
   statTextNarrow: { fontSize: 15 },
   scroll: { padding: SPACE.lg, paddingBottom: 48 },
   levelStations: { paddingHorizontal: SPACE.sm, paddingBottom: 10, backgroundColor: UI.bg, borderBottomWidth: 2, borderBottomColor: UI.line },
-  levelTabs: {
-    flexDirection: 'row',
-    gap: SPACE.sm,
-    paddingHorizontal: SPACE.lg,
-    paddingVertical: 10,
-    backgroundColor: UI.bg,
-    borderBottomWidth: 2,
-    borderBottomColor: UI.line,
-  },
-  levelTab: {
-    flex: 1,
-    alignItems: 'center',
-    gap: 3,
-    paddingTop: 6,
-    paddingBottom: SPACE.xs,
-    paddingHorizontal: SPACE.xxs,
-    borderRadius: RADIUS.md,
-    borderWidth: 2,
-    borderBottomWidth: 4,
-  },
-  // The status badge sits on the tab's top-right corner so the "HSK n" label stays centred.
-  levelTabBadge: {
-    position: 'absolute',
-    top: -7,
-    right: -7,
-    width: 18,
-    height: 18,
-    borderRadius: 9,
-    borderWidth: 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  levelTabText: { fontSize: 13, fontWeight: '900', letterSpacing: -0.2 },
-  levelTabTrack: { alignSelf: 'stretch', flexDirection: 'row', height: 5, borderRadius: 3, overflow: 'hidden' },
-  levelTabFill: { height: '100%' },
-  levelTabCount: { fontSize: 11, fontWeight: '800' },
   flexShrink: { flexShrink: 1 },
-  banner: {
-    backgroundColor: UI.primary,
-    borderRadius: RADIUS.xxl,
-    borderBottomWidth: 6,
-    borderBottomColor: UI.primaryEdge,
-    padding: 18,
-    flexDirection: 'row',
-    overflow: 'hidden',
-  },
-  bannerText: { flex: 1, gap: 6 },
-  bannerTitle: { fontSize: 30, fontWeight: '900', color: '#fff' },
-  bannerScene: { fontSize: 15, color: '#FFE3DC', lineHeight: 21, fontWeight: '600' },
-  unitTrack: { height: 10, borderRadius: 5, backgroundColor: '#ffffff40', marginTop: SPACE.sm, overflow: 'hidden' },
-  unitFill: { height: '100%', backgroundColor: COLORS.gold, borderRadius: RADIUS.xs },
-  unitCount: { color: '#fff', fontWeight: '800', fontSize: 13 },
-  bannerArt: { width: 96, alignItems: 'center', justifyContent: 'center' },
-  bannerHanzi: { fontSize: 46, lineHeight: 56, fontFamily: FONT.hanzi, color: '#ffffff55', fontWeight: '900' },
-  bannerLantern: { position: 'absolute', top: -4, right: -4 },
-  path: { alignItems: 'center', marginTop: SPACE.xxl },
   unitCard: { borderRadius: RADIUS.lg, borderWidth: 1.5, borderColor: UI.line, backgroundColor: UI.surface, marginBottom: 10, overflow: 'hidden' },
   unitScene: { fontSize: 14, lineHeight: 20, color: UI.muted, paddingHorizontal: SPACE.md, paddingBottom: SPACE.md, marginTop: -SPACE.xs },
   // A small seal in the card's top-right corner: a thin level-coloured frame around the unit's hanzi.
   timeline: { marginTop: 14, marginBottom: 18 },
   chevronOpen: { transform: [{ rotate: '90deg' }] },
-  unitCountRow: { flexDirection: 'row', alignItems: 'center', gap: SPACE.sm },
-  trail: { position: 'absolute', top: 0, left: '50%', marginLeft: -TRAIL_WIDTH / 2 },
-  node: { alignItems: 'center', width: 150, height: ROW, justifyContent: 'flex-start' },
-  ring: { width: 92, height: 92, borderRadius: 46, alignItems: 'center', justifyContent: 'center', marginTop: SPACE.xxl },
-  ringOn: { borderWidth: 6, borderColor: UI.primarySoft },
-  circle: { width: 72, height: 64, alignItems: 'center', justifyContent: 'center' },
-  nodeLabel: {
-    marginTop: SPACE.xxs,
-    fontSize: 13,
-    fontWeight: '800',
-    textAlign: 'center',
-    backgroundColor: UI.bg,
-    paddingHorizontal: 6,
-    borderRadius: RADIUS.sm,
-  },
-  startTip: {
-    position: 'absolute',
-    top: -2,
-    zIndex: 2,
-    backgroundColor: UI.surface,
-    borderWidth: 2,
-    borderColor: UI.line,
-    borderRadius: RADIUS.md,
-    paddingHorizontal: 14,
-    paddingVertical: 5,
-    alignItems: 'center',
-  },
-  startText: { color: UI.primaryInk, fontWeight: '900', fontSize: 14, letterSpacing: 0.6, textTransform: 'uppercase' },
-  startArrow: {
-    position: 'absolute',
-    bottom: -7,
-    width: 12,
-    height: 12,
-    backgroundColor: UI.surface,
-    borderRightWidth: 2,
-    borderBottomWidth: 2,
-    borderColor: UI.line,
-    transform: [{ rotate: '45deg' }],
-  },
-  mascot: { position: 'absolute', alignItems: 'center' },
-  cheer: { marginBottom: -4 },
-  cheerText: { fontFamily: FONT.hanzi, fontWeight: '800', fontSize: 15, color: UI.primaryInk },
-  decor: { position: 'absolute' },
   nextUnit: {
     marginTop: SPACE.md,
     flexDirection: 'row',

@@ -49,6 +49,30 @@ export const MAX_HIGHLIGHTS = 3;
  */
 export const RELEASES: readonly Release[] = [
   {
+    version: '2.0.3',
+    date: '2026-12-19',
+    highlights: [
+      {
+        kind: NoteKind.Improved,
+        text: { en: 'In the Kids look, every line now follows the panda trail', id: 'Di tampilan Anak, semua jalur kini mengikuti jalan setapak panda' },
+        why: {
+          en: 'Daily life, Work and Study lessons are stops on the same winding trail as HSK, so the whole app works the same way for a child.',
+          id: 'Pelajaran Kehidupan sehari-hari, Kerja, dan Studi menjadi perhentian di jalan setapak yang sama dengan HSK, sehingga seluruh aplikasi bekerja dengan cara yang sama bagi anak.',
+        },
+      },
+    ],
+    notes: [
+      {
+        kind: NoteKind.Improved,
+        text: { en: 'Kids: HSK levels are stations on one line, and unit headers are calmer white cards', id: 'Anak: level HSK menjadi stasiun pada satu jalur, dan judul unit berupa kartu putih yang lebih tenang' },
+      },
+      {
+        kind: NoteKind.Improved,
+        text: { en: 'Kids: on Exams, only the next paper has a green Start', id: 'Anak: di Ujian, hanya paket berikutnya yang memiliki tombol Mulai hijau' },
+      },
+    ],
+  },
+  {
     version: '2.0.2',
     date: '2026-12-19',
     highlights: [
