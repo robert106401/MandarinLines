@@ -863,7 +863,7 @@ export const HSK6_UNIT28: Unit = {
           kind: K.Respond,
           speaker: Character.Li,
           prompt: say(
-            ['你', '看', '过', '过_guo', '那', '条', '新闻', '下面', '的', '评论', '吗', '？'],
+            ['你', '看', '过_guo', '那', '条', '新闻', '下面', '的', '评论', '吗', '？'],
             'Have you read the comments under that story?',
             'Sudah baca komentar di bawah berita itu?',
           ),
@@ -871,7 +871,6 @@ export const HSK6_UNIT28: Unit = {
             say(
               [
                 '看',
-                '过',
                 '过_guo',
                 '，',
                 '大家',

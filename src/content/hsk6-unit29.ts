@@ -527,7 +527,7 @@ export const HSK6_UNIT29: Unit = {
           kind: K.NewWord,
           word: '多才多艺',
           example: say(
-            ['她', '会', '唱', '歌', '，', '跳舞', '，', '还', '会', '画', '画', '，', '真', '是', '多才多艺', '。'],
+            ['她', '会', '唱', '歌', '、', '跳舞', '，', '还', '会', '画', '画', '，', '真', '是', '多才多艺', '。'],
             "She can sing, dance and paint; she's really multi-talented.",
             'Dia bisa menyanyi, menari, dan melukis, benar-benar serba bisa.',
           ),

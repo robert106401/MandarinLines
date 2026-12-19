@@ -861,7 +861,7 @@ export const HSK6_UNIT27: Unit = {
           kind: K.NewWord,
           word: '模特儿',
           example: say(
-            ['她', '以前', '当', '过', '过_guo', '模特儿', '。'],
+            ['她', '以前', '当', '过_guo', '模特儿', '。'],
             'She used to be a model.',
             'Dia dulu pernah menjadi model.',
           ),

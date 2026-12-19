@@ -176,6 +176,8 @@ const NEWS: Passage = {
           '同学',
           '的',
           '爷爷',
+          '的',
+          '爸爸',
           '是',
           '一',
           '百',
@@ -196,13 +198,11 @@ const NEWS: Passage = {
           '次',
           '来',
           '到',
-          '爷爷',
-          '的',
-          '家乡',
+          '中国',
           '。',
         ],
-        "One student's grandfather emigrated from China over a hundred years ago, and this was his first visit to his grandfather's hometown.",
-        'Kakek salah satu mahasiswa beremigrasi dari Tiongkok lebih dari seratus tahun lalu, dan kali ini dia pertama kali datang ke kampung halaman kakeknya.',
+        "One student's great-grandfather emigrated from China over a hundred years ago, and this was his first trip to China.",
+        'Kakek buyut salah satu mahasiswa beremigrasi dari Tiongkok lebih dari seratus tahun lalu, dan kali ini dia pertama kali datang ke Tiongkok.',
       ),
     },
     {
@@ -1297,9 +1297,9 @@ export const HSK6_UNIT32: Unit = {
           passage: NEWS,
           question: {
             prompt: say(
-              ['那', '位', '同学', '的', '爷爷', '是', '谁', '？'],
-              "Who is that student's grandfather?",
-              'Siapa kakek mahasiswa itu?',
+              ['那', '位', '同学', '的', '爷爷', '的', '爸爸', '是', '谁', '？'],
+              "Who is that student's great-grandfather?",
+              'Siapa kakek buyut mahasiswa itu?',
             ),
             options: [
               say(['一', '位', '大使'], 'An ambassador', 'Seorang duta besar'),
