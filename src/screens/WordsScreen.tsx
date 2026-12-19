@@ -670,7 +670,7 @@ const styles = StyleSheet.create({
   /** artTagged makes room for the tag row above the picture: tag 5–20, picture 23–80. */
   artTagged: { height: 86, justifyContent: 'flex-end', paddingBottom: 6 },
   artless: { height: 26 },
-  artHanzi: { fontFamily: FONT.hanzi, fontSize: 30, lineHeight: 38, fontWeight: '700', paddingHorizontal: SPACE.xs },
+  artHanzi: { fontFamily: FONT.hanzi, fontSize: 28, lineHeight: 36, fontWeight: '700', paddingHorizontal: SPACE.xs },
   /** cardHeroHanzi shares out the missing hanzi line's 31 points above and below, so every card in the block stays the same height. */
   cardHeroHanzi: { paddingTop: 20, paddingBottom: 23 },
   corner: { position: 'absolute', top: 6, right: 6 },

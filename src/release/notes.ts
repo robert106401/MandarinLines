@@ -49,6 +49,30 @@ export const MAX_HIGHLIGHTS = 3;
  */
 export const RELEASES: readonly Release[] = [
   {
+    version: '2.0.2',
+    date: '2026-12-19',
+    highlights: [
+      {
+        kind: NoteKind.Fixed,
+        text: { en: 'The Kids look is easier to read and use', id: 'Tampilan Anak lebih mudah dibaca dan dipakai' },
+        why: {
+          en: 'Pop-up panels are no longer see-through, the main buttons are green like everywhere else in the app, and labels are no longer all in capitals.',
+          id: 'Panel yang muncul tidak lagi tembus pandang, tombol utama berwarna hijau seperti di bagian lain aplikasi, dan label tidak lagi ditulis dengan huruf kapital semua.',
+        },
+      },
+    ],
+    notes: [
+      {
+        kind: NoteKind.Improved,
+        text: { en: 'A word without a picture now shows its character once, large, instead of twice', id: 'Kata tanpa gambar kini menampilkan aksaranya sekali dengan ukuran besar, bukan dua kali' },
+      },
+      {
+        kind: NoteKind.Improved,
+        text: { en: 'In Appearance, the two picture sets are now called Illustrations and Cartoon, and Kids always uses Cartoon', id: 'Di Tampilan, dua set gambar kini bernama Ilustrasi dan Kartun, dan tampilan Anak selalu memakai Kartun' },
+      },
+    ],
+  },
+  {
     version: '2.0.1',
     date: '2026-12-17',
     highlights: [
