@@ -15,18 +15,17 @@ const refinedWeight = (weight: TextStyle['fontWeight']): TextStyle['fontWeight']
 
 /**
  * Text is the app's text primitive: React Native Text with the theme's font and ink
- * colour. In the refined style it also drops capitals and wide tracking from labels.
+ * colour. It drops capitals and wide tracking from labels in every look, and calms the weights in the refined style.
  */
 export function Text(props: TextProps & { ref?: Ref<ComponentRef<typeof RNText>> }) {
   const style = useThemeStyle();
-  if (style !== ThemeStyle.Refined) return <RNText {...props} style={[styles.base, props.style]} />;
   const flat: TextStyle = StyleSheet.flatten(props.style) ?? {};
-  const refined: TextStyle = {
-    fontWeight: refinedWeight(flat.fontWeight),
-    textTransform: flat.textTransform === 'uppercase' ? 'none' : flat.textTransform,
-    letterSpacing: flat.textTransform === 'uppercase' ? 0 : flat.letterSpacing,
-  };
-  return <RNText {...props} style={[styles.base, flat, refined]} />;
+  // No look shouts in capitals: they are harder to read, above all for children still learning English or Indonesian (K9).
+  const caps = flat.textTransform === 'uppercase';
+  const sentence: TextStyle = { textTransform: caps ? 'none' : flat.textTransform, letterSpacing: caps ? 0 : flat.letterSpacing };
+  // Kids keeps its heavy rounded weights; the refined looks calm them down.
+  const weight: TextStyle = style === ThemeStyle.Refined ? { fontWeight: refinedWeight(flat.fontWeight) } : {};
+  return <RNText {...props} style={[styles.base, flat, sentence, weight]} />;
 }
 
 const styles = StyleSheet.create({ base: { fontFamily: UI_FONT, color: UI.ink } });

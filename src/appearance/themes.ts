@@ -47,7 +47,7 @@ export type Theme = {
   swatch: readonly [string, string, string];
 };
 
-/** KIDS_UI is the children's palette: white cards and coral actions over a sky backdrop, with soft blue lines. */
+/** KIDS_UI is the children's palette: white cards and green actions over a sky backdrop, with soft blue lines. */
 const KIDS_UI: UiPalette = {
   bg: 'transparent',
   surface: '#FFFFFF',
@@ -57,11 +57,13 @@ const KIDS_UI: UiPalette = {
   lineEdge: '#B4CBE4',
   locked: '#E4EDF6',
   lockedEdge: '#C0D2E6',
-  primary: '#FF6A47',
-  primaryEdge: '#D9482A',
-  primaryInk: '#C23B1F',
-  primarySoft: '#FFE8E1',
-  primaryLine: '#FFC6B6',
+  // Green like Standard (K2, rule G1): coral sat too close to the wrong-answer red and the HSK red, and a colour
+  // must mean the same in every look. White text on it is 4.5:1; the chunky lip keeps the Kids feel.
+  primary: '#1D874F',
+  primaryEdge: '#13683A',
+  primaryInk: '#187A48',
+  primarySoft: '#E0F5E8',
+  primaryLine: '#A8E0BF',
   goodSoft: COLORS.jadeSoft,
   badSoft: COLORS.badSoft,
   goldSoft: COLORS.goldSoft,
@@ -72,6 +74,8 @@ const KIDS_UI: UiPalette = {
   skySoft: COLORS.skySoft,
   plumSoft: COLORS.plumSoft,
   bar: '#FFFFFF',
+  // The page ground is see-through to show the sky, so sheets need their own white (K1).
+  sheet: '#FFFFFF',
 };
 
 /** CLOUDS is the Kids backdrop: soft white clouds drifting over a morning sky. */
@@ -139,6 +143,7 @@ export const THEMES: Readonly<Record<ThemeId, Theme>> = {
       skySoft: '#182F4A',
       plumSoft: '#2C2148',
       bar: '#171A36',
+      sheet: '#12142A',
     },
     backdrop: '#12142A',
     blur: 'none',
@@ -157,14 +162,14 @@ export const APPEARANCE_STRINGS = {
   title: { en: 'Appearance', id: 'Tampilan' },
   style: { en: 'Style', id: 'Gaya' },
   standardHint: { en: 'Calm look, course outline home', id: 'Tampilan tenang, beranda daftar materi' },
-  kidsHint: { en: 'Bright, with the panda and a trail map', id: 'Ceria, dengan panda dan peta jalur' },
+  kidsHint: { en: 'For children: the panda, a trail map, cartoons', id: 'Untuk anak: panda, peta jalur, kartun' },
   colours: { en: 'Colour', id: 'Warna' },
   defaultColour: { en: 'Default', id: 'Bawaan' },
   pictures: { en: 'Word pictures', id: 'Gambar kosakata' },
-  drawings: { en: 'Drawings', id: 'Gambar garis' },
-  drawingsHint: { en: 'The original set, every word', id: 'Set asli, semua kata' },
+  drawings: { en: 'Cartoon', id: 'Kartun' },
+  drawingsHint: { en: 'Bright cartoons for HSK 1–4', id: 'Kartun ceria untuk HSK 1–4' },
   illustrations: { en: 'Illustrations', id: 'Ilustrasi' },
-  illustrationsHint: { en: 'Painted scenes, added unit by unit', id: 'Adegan berwarna, ditambah per unit' },
+  illustrationsHint: { en: 'Painted scenes for every level', id: 'Adegan berwarna untuk semua level' },
   hintOffer: { en: 'This word also has a painted illustration.', id: 'Kata ini juga punya ilustrasi berwarna.' },
   hintTry: { en: 'Try it', id: 'Coba' },
   hintClose: { en: 'Close', id: 'Tutup' },

@@ -118,7 +118,7 @@ const styles = StyleSheet.create({
   overlay: { flex: 1, justifyContent: 'flex-end' },
   dim: { flex: 1, backgroundColor: SCRIM },
   sheet: {
-    backgroundColor: UI.bg,
+    backgroundColor: UI.sheet,
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     width: '100%',
@@ -135,5 +135,5 @@ const styles = StyleSheet.create({
   closePressed: { opacity: 0.6 },
   scroll: { flexGrow: 0, flexShrink: 1 },
   body: { paddingHorizontal: SPACE.xl, paddingTop: SPACE.sm, gap: SPACE.md },
-  footer: { paddingHorizontal: SPACE.xl, paddingTop: SPACE.md, gap: 10, borderTopWidth: 1, borderTopColor: UI.line, backgroundColor: UI.bg },
+  footer: { paddingHorizontal: SPACE.xl, paddingTop: SPACE.md, gap: 10, borderTopWidth: 1, borderTopColor: UI.line, backgroundColor: UI.sheet },
 });

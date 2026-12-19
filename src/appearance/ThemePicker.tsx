@@ -8,7 +8,7 @@ import type { Locale } from '../content/types';
 import type { WordId } from '../content/words';
 import { COLORS, ThemeStyle, UI, RADIUS, SPACE } from '../theme';
 import { PictureStyle, setPictureStyle, usePictureStyle } from './pictureStyle';
-import { setTheme, standardColour, THEMES_SUPPORTED, useThemeId } from './store';
+import { setTheme, standardColour, THEMES_SUPPORTED, useThemeId, useThemeStyle } from './store';
 import { APPEARANCE_STRINGS, ThemeId, THEMES, type Theme } from './themes';
 
 /** COLOUR_THEMES are the colours of the Standard style: light and dark, with the same calm shapes and type. */
@@ -85,10 +85,12 @@ const PICTURE_SETS = [
   { style: PictureStyle.Drawings, label: 'drawings', hint: 'drawingsHint' },
 ] as const;
 
-/** PicturePicker chooses the set of word pictures; it shows once at least one illustration exists. */
+/** PicturePicker chooses the set of word pictures in the Standard style; it shows once at least one illustration exists. */
 function PicturePicker(props: { locale: Locale }) {
   const chosen = usePictureStyle();
-  if (!hasIllustrations()) return null;
+  const kids = useThemeStyle() === ThemeStyle.Kids;
+  // Kids always shows the cartoons, so there is nothing to choose there.
+  if (kids || !hasIllustrations()) return null;
   const s = (key: keyof typeof APPEARANCE_STRINGS) => APPEARANCE_STRINGS[key][props.locale];
   return (
     <Group label={s('pictures')}>

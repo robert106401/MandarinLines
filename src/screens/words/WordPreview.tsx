@@ -1,5 +1,5 @@
 import { StyleSheet, View } from 'react-native';
-import { WordPicture } from '../../components/pictures';
+import { hasPicture, WordPicture } from '../../components/pictures';
 import { SceneWordTag } from '../../components/SceneWordTag';
 import { Text } from '../../components/Text';
 import { Sheet } from '../../components/Sheet';
@@ -29,7 +29,7 @@ export function WordPreview(props: { word: WordId; locale: Locale; onClose: () =
   return (
     <Sheet locale={locale} title={pt(locale, 'notLearnedYet')} onClose={props.onClose}>
       <View style={styles.head}>
-        <WordPicture word={props.word} width={88} />
+        {hasPicture(props.word) && <WordPicture word={props.word} width={88} />}
         <View style={styles.words}>
           <Text style={styles.pinyin}>{w.pinyin}</Text>
           <Text style={styles.hanzi}>{w.hanzi}</Text>

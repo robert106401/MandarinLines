@@ -755,7 +755,7 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     maxHeight: '88%',
-    backgroundColor: UI.bg,
+    backgroundColor: UI.sheet,
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     paddingTop: 10,

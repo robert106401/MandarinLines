@@ -3,7 +3,7 @@ import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { fadeIn, riseIn } from '../components/motion';
 import { Mascot, Speaker } from '../components/characters';
-import { WordPicture } from '../components/pictures';
+import { hasPicture, WordPicture } from '../components/pictures';
 import { IllustrationHint } from '../appearance/IllustrationHint';
 import { ExerciseLayout, useCompact } from '../components/ExerciseLayout';
 import { Text } from '../components/Text';
@@ -24,7 +24,6 @@ import { ListenPassageExercise, ReadPassageExercise, RetellExercise, StudyExerci
 import { ClozeExercise, CollocateExercise, ContrastExercise, InsertExercise, OrderExercise } from './TextExercises';
 import { ComposeExercise, EssayExercise } from './WritingExercises';
 import { PinyinMode, useReading } from '../components/reading';
-import { hasPicture } from '../components/pictures';
 import { useState } from 'react';
 import { SCENE_INK, SCENE_WORD_COPY, SceneWordTag } from '../components/SceneWordTag';
 import { GrammarBookLink } from '../grammar/GrammarBookLink';
@@ -129,7 +128,8 @@ export function ExerciseView(props: Props) {
             main: getWord(id).hanzi,
             sub: pinyin === PinyinMode.Off ? undefined : getWord(id).pinyin,
             meaning: getWord(id).gloss[locale],
-            picture: test ? undefined : <WordPicture word={id} width={compact ? 76 : 104} />,
+            // Pictures only when every option has one: a stand-in card would repeat the hanzi it sits on (D4).
+            picture: test || !ex.options.every(hasPicture) ? undefined : <WordPicture word={id} width={compact ? 76 : 104} />,
           }))}
           answerKey={ex.word}
         />

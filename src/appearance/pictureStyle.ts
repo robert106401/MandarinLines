@@ -5,9 +5,10 @@ import { useThemeStyle } from './store';
 
 /**
  * PictureStyle is which set of word pictures the learner sees. Drawings are the
- * SVG scenes drawn in code, which cover every taught word; Illustrations are the
- * painted image files in assets/art/words/, which are being added unit by unit.
- * Both sets stay in the app: a word without an illustration falls back to its drawing.
+ * cartoon SVG scenes drawn in code (shown as "Cartoon"), which cover HSK 1–4 and the
+ * lines; Illustrations are the painted image files in assets/art/words/, which also
+ * cover the concrete HSK 5–6 words. Both sets stay in the app: a word missing from the
+ * chosen set falls back to the other, then to its hanzi.
  */
 export const PictureStyle = {
   Drawings: 'drawings',
@@ -53,9 +54,14 @@ const subscribe = (notify: () => void) => {
   return () => listeners.delete(notify);
 };
 
-/** usePictureStyle returns the picture set in use, re-rendering when the learner picks another. */
+/**
+ * usePictureStyle returns the picture set in use, re-rendering when the learner picks another.
+ * The Kids look always shows the cartoons: it is the children's mode (Hui 12-19), and the
+ * painted set is drawn for adults.
+ */
 export function usePictureStyle(): PictureStyle {
   const chosen = useSyncExternalStore(subscribe, () => current);
   const theme = useThemeStyle();
+  if (theme === ThemeStyle.Kids) return PictureStyle.Drawings;
   return chosen ?? defaultPictureStyle(theme);
 }

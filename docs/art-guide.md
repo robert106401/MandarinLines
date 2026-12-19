@@ -1,6 +1,6 @@
 # 单词配图指南（给 Codex 和其他出图工具）
 
-App 里每个生词都配一张图。现在有两套：代码画的 SVG（`src/components/scenes/*.tsx`，覆盖全部词，**永久保留**）和插画图片（`assets/art/words/`，按单元陆续补）。学生在 Me › Appearance › Word pictures 里选用哪一套，默认是 SVG；选了插画但某个词还没画，就照旧显示 SVG。这份指南说的是怎么添加插画图片。网页、iPhone、Android 是同一套代码，同一张图三端通用。
+App 里每个生词都配一张图。现在有两套：代码画的卡通 SVG（`src/components/scenes/*.tsx`，界面上叫 Cartoon，覆盖 HSK 1–4 和三条专线，HSK 5–6 只有 8 张，**永久保留**）和插画图片（`assets/art/words/`，界面上叫 Illustrations，HSK 1–4、专线和 HSK 5–6 的具体词共 2,777 张）。标准和夜间主题的学生在 Me › Appearance › Word pictures 里选用哪一套，默认是插画；Kids 主题固定用卡通（[design-system.md §3.4](design-system.md)）。选的那一套没有这个词时用另一套，两套都没有就不放图。这份指南说的是怎么添加插画图片。网页、iPhone、Android 是同一套代码，同一张图三端通用。
 
 出图的人（或 Codex）**只需要碰三样东西**：`assets/art/words/` 里的图片、自动生成的 `src/art/wordImages.web.ts` 和 `src/art/wordImages.ts`、`docs/art-list.csv`。不要改界面、内容或别的代码。
 
@@ -77,7 +77,7 @@ sharp('原图.png')
 
 ## 5. 工作原理（给维护代码的人）
 
-- `WordPicture`（`src/components/pictures.tsx`）看学生的选择（`src/appearance/pictureStyle.ts`，存在本机）：选插画且 `WORD_IMAGES` 里有图就显示图片，否则画原来的 SVG，再没有就显示汉字卡（只有图片没有 SVG 的词，两套都显示图片）。图片加载失败（比如离线单文件版没有图片文件）也会自动退回 SVG。Appearance 里的切换要等仓库里至少有一张插画才出现。
+- `WordPicture`（`src/components/pictures.tsx`）看学生的选择（`src/appearance/pictureStyle.ts`，存在本机）：选插画且 `WORD_IMAGES` 里有图就显示图片，否则画原来的 SVG；两套都没有时由调用处决定不放图（`hasPicture`），不再显示重复的汉字卡（只有图片没有 SVG 的词，两套都显示图片）。图片加载失败（比如离线单文件版没有图片文件）也会自动退回 SVG。Appearance 里的切换要等仓库里至少有一张插画才出现。
 - `WORD_IMAGES` 由 `scripts/art.ts` 生成，不要手改。网页版 `src/art/wordImages.web.ts` 用静态 `require`，图片打进网页构建。手机 App 版 `src/art/wordImages.ts` 写的是图片在 mandarinlines.com 上的地址（网页构建按文件内容 md5 命名，所以重画的图地址也会变），App 联网按需加载，不打进更新包：Expo 一次 OTA 更新每个平台最多 1,000 个文件（12-16 插图涨到 2,827 张后发不出去，Hui 选联网加载）。所以新图要先随网页上线，手机才看得到；加载失败时显示 SVG 或汉字卡。
 - 新课加了新词时，`check:content` 只会提示 `data/art-ids.json`、`docs/art-list.csv` 过时，不报错；谁先跑 `npm run art:sync` 都行。
 - 以后若要给徽章、庆祝画面、人物头像也换图片，可以照同样的方式加一个文件夹和注册表。

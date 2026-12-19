@@ -75,6 +75,7 @@ export const UiToken = {
   skySoft: 'skySoft',
   plumSoft: 'plumSoft',
   bar: 'bar',
+  sheet: 'sheet',
 } as const;
 export type UiToken = (typeof UiToken)[keyof typeof UiToken];
 
@@ -110,6 +111,8 @@ export const CLASSIC_UI: UiPalette = {
   skySoft: COLORS.skySoft,
   plumSoft: COLORS.plumSoft,
   bar: COLORS.card,
+  /** sheet is the opaque ground of a bottom sheet, which floats over the page and so can never be see-through. */
+  sheet: COLORS.paper,
 };
 
 /** cssVar is the custom property that carries a themed colour on the web. */
@@ -140,6 +143,7 @@ export const STANDARD_UI: UiPalette = {
   skySoft: '#E6F1FB',
   plumSoft: '#F1EAFB',
   bar: '#FFFFFF',
+  sheet: '#FBFAF7',
 };
 
 /** STANDARD_LEVEL_TINTS are the Standard look's pale HSK 1–4 section colours. */

@@ -6,8 +6,9 @@ import { WORD_IMAGES } from '../art/wordImages';
 import { Text } from '../components/Text';
 import type { Locale } from '../content/types';
 import type { WordId } from '../content/words';
-import { UI, RADIUS, SPACE } from '../theme';
+import { ThemeStyle, UI, RADIUS, SPACE } from '../theme';
 import { PictureStyle, setPictureStyle, usePictureStyle } from './pictureStyle';
+import { useThemeStyle } from './store';
 import { APPEARANCE_STRINGS } from './themes';
 
 const KEY = 'hanyu.illustrationHint';
@@ -58,12 +59,14 @@ type HintStep = (typeof HintStep)[keyof typeof HintStep];
  */
 export function IllustrationHint(props: { word: WordId; locale: Locale }) {
   const chosen = usePictureStyle();
+  const kids = useThemeStyle() === ThemeStyle.Kids;
   const saved = useSyncExternalStore(subscribe, () => record);
   const [step, setStep] = useState<HintStep>(HintStep.Offer);
   const s = (key: keyof typeof APPEARANCE_STRINGS) => APPEARANCE_STRINGS[key][props.locale];
 
   if (step === HintStep.Switched) return <HintRow text={s('hintSwitched')} />;
-  if (!saved || saved.closed || chosen !== PictureStyle.Drawings || !WORD_IMAGES[props.word]) return null;
+  // Kids keeps its cartoons (Hui 12-19, Kids is for children), so it never offers the painted set.
+  if (kids || !saved || saved.closed || chosen !== PictureStyle.Drawings || !WORD_IMAGES[props.word]) return null;
   if (sessionWord === undefined) {
     if (saved.shows >= MAX_SHOWS) return null;
     sessionWord = props.word;
