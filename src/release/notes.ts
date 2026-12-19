@@ -68,7 +68,7 @@ export const RELEASES: readonly Release[] = [
       },
       {
         kind: NoteKind.Improved,
-        text: { en: 'Kids: on Exams, only the next paper has a green Start', id: 'Anak: di Ujian, hanya kertas berikutnya yang memiliki tombol Mulai hijau' },
+        text: { en: 'Kids: on Exams, only the next paper has a green Start', id: 'Anak: di Ujian, hanya paket berikutnya yang memiliki tombol Mulai hijau' },
       },
     ],
   },
